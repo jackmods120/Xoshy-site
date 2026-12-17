@@ -773,7 +773,8 @@ a {
 
 /* Stable first paint: no entrance blur/shift on entry or refresh */
 .stack > *{animation:none!important}
-.name-row{direction:ltr}
+.name-row{direction:rtl}
+.name-row h1{direction:ltr}
 .name-row h1{unicode-bidi:plaintext}
 .footer-note{unicode-bidi:plaintext}
 
@@ -784,4 +785,3 @@ a {
 .editor-preview.album-preview{width:7rem;height:7rem;margin:auto}
 .editor-audio{width:100%}
 .editor-sticky-actions{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1.4fr;gap:.65rem;padding:.8rem 0 .2rem;background:linear-gradient(transparent,var(--color-bg-elevated) 28%)}
-.clock-widget{direction:ltr;text-align:left}
