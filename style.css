@@ -776,3 +776,12 @@ a {
 .name-row{direction:ltr}
 .name-row h1{unicode-bidi:plaintext}
 .footer-note{unicode-bidi:plaintext}
+
+/* Editor preview-before-save */
+.editor-value{color:var(--color-accent);font-size:.85rem}
+.editor-preview{width:100%;height:9rem;object-fit:cover;border-radius:1rem;border:1px solid var(--color-line)}
+.editor-preview.avatar-preview{width:7rem;height:7rem;border-radius:999px;margin:auto}
+.editor-preview.album-preview{width:7rem;height:7rem;margin:auto}
+.editor-audio{width:100%}
+.editor-sticky-actions{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1.4fr;gap:.65rem;padding:.8rem 0 .2rem;background:linear-gradient(transparent,var(--color-bg-elevated) 28%)}
+.clock-widget{direction:ltr;text-align:left}

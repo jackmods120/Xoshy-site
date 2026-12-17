@@ -261,7 +261,9 @@ document.getElementById("year").textContent = new Date().getFullYear();
     sizes:{avatar:124,name:30,bio:14,radius:24},
     show:{clock:true,verified:true,role:true,copy:true,music:true,links:true}
   };
-  let settings = load();
+  let savedSettings = load();
+  let settings = clone(savedSettings);
+  let dirty = false;
   let unlocked = false;
   function clone(v){return JSON.parse(JSON.stringify(v))}
   function load(){
@@ -273,9 +275,11 @@ document.getElementById("year").textContent = new Date().getFullYear();
     }catch{return clone(defaults)}
   }
   function save(){
-    try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));return true}
+    try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(savedSettings));return true}
     catch{showToast("شوێنی هەڵگرتن پڕە؛ فایلەکە بچووکتر بکە");return false}
   }
+  function markDirty(){dirty=true;const el=$("editorDirty");if(el)el.textContent="پێشبینینە — هێشتا سەیڤ نەکراوە"}
+  function cancelEditor(){settings=clone(savedSettings);dirty=false;apply();closeEditor()}
   function currentMode(){return root.classList.contains("light")?"light":"dark"}
   function applyColors(){
     const c=settings.colors[currentMode()];
@@ -320,7 +324,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
   document.body.appendChild(backdrop);
   function closeEditor(){backdrop.hidden=true;document.body.style.overflow=""}
   function openSheet(html){backdrop.innerHTML=`<div class="editor-sheet" role="dialog" aria-modal="true">${html}</div>`;backdrop.hidden=false;document.body.style.overflow="hidden"}
-  backdrop.addEventListener("click",e=>{if(e.target===backdrop)closeEditor()});
+  backdrop.addEventListener("click",e=>{if(e.target===backdrop)(unlocked?cancelEditor():closeEditor())});
   function field(label,inner,wide=false){return `<label class="editor-field ${wide?"wide":""}">${label}${inner}</label>`}
   function textInput(key,value,dir=""){return `<input type="text" data-setting="${key}" value="${escapeAttr(value)}" ${dir?`dir="${dir}"`:""}>`}
   function showCode(){
@@ -349,10 +353,11 @@ document.getElementById("year").textContent = new Date().getFullYear();
       ${field("لینک",`<input type="url" dir="ltr" data-link-field="url" value="${escapeAttr(l.url)}">`,true)}
       </div></div>`).join("");
   }
-  function showEditor(){
+  function showEditor(keepScroll=false){
+    const oldScroll=keepScroll?backdrop.querySelector(".editor-sheet")?.scrollTop||0:0;
     const mode=currentMode(), c=settings.colors[mode];
     openSheet(`
-    <div class="editor-head"><div><h2>دەستکاریکردنی وێبسایت</h2><p>هەموو گۆڕانکارییەک ڕاستەوخۆ دەردەکەوێت و هەڵدەگیرێت</p></div><button class="editor-close" id="editorClose">×</button></div>
+    <div class="editor-head"><div><h2>دەستکاریکردنی وێبسایت</h2><p id="editorDirty">پێشبینینە — تا سەیڤ نەکەیت هەڵناگیرێت</p></div><button class="editor-close" id="editorClose">×</button></div>
 
     <section class="editor-section"><h3>پڕۆفایل</h3><div class="editor-grid">
       ${field("ناو",textInput("name",settings.name),true)}
@@ -360,8 +365,8 @@ document.getElementById("year").textContent = new Date().getFullYear();
       ${field("بایۆ",`<textarea data-setting="bio">${escapeHtml(settings.bio)}</textarea>`,true)}
       ${field("دێڕە بچووکەکە",textInput("role",settings.role),true)}
       ${field("دەقی دوگمەی کۆپیکردن",textInput("copyLabel",settings.copyLabel),true)}
-      <label class="editor-field wide">وێنەی پڕۆفایل<label class="editor-file">هەڵبژاردنی وێنە<input type="file" accept="image/*" data-file="avatar"></label></label>
-      <label class="editor-field wide">وێنەی پاشبنەما<label class="editor-file">هەڵبژاردنی وێنەی پاشبنەما<input type="file" accept="image/*" data-file="background"></label></label>
+      <label class="editor-field wide">وێنەی پڕۆفایل<img class="editor-preview avatar-preview" src="${escapeAttr(settings.avatar)}" alt=""><label class="editor-file">هەڵبژاردنی وێنە<input type="file" accept="image/*" data-file="avatar"></label></label>
+      <label class="editor-field wide">وێنەی پاشبنەما${settings.background?`<img class="editor-preview" src="${escapeAttr(settings.background)}" alt="">`:""}<label class="editor-file">هەڵبژاردنی وێنەی پاشبنەما<input type="file" accept="image/*" data-file="background"></label></label>
       <button class="editor-btn secondary wide" id="removeBackground">سڕینەوەی وێنەی پاشبنەما</button>
     </div></section>
 
@@ -378,17 +383,17 @@ document.getElementById("year").textContent = new Date().getFullYear();
     </section>
 
     <section class="editor-section"><h3>قەبارە و شێوە</h3><div class="editor-grid">
-      ${field("قەبارەی وێنەی پڕۆفایل",`<input type="range" min="80" max="170" data-size="avatar" value="${settings.sizes.avatar}">`)}
-      ${field("قەبارەی ناو",`<input type="range" min="20" max="44" data-size="name" value="${settings.sizes.name}">`)}
-      ${field("قەبارەی بایۆ",`<input type="range" min="11" max="22" data-size="bio" value="${settings.sizes.bio}">`)}
-      ${field("گۆشەی کارتەکان",`<input type="range" min="0" max="36" data-size="radius" value="${settings.sizes.radius}">`)}
+      ${field(`قەبارەی وێنەی پڕۆفایل <b class="editor-value" data-size-value="avatar">${settings.sizes.avatar}px</b>`,`<input type="range" min="80" max="170" data-size="avatar" value="${settings.sizes.avatar}">`)}
+      ${field(`قەبارەی ناو <b class="editor-value" data-size-value="name">${settings.sizes.name}px</b>`,`<input type="range" min="20" max="44" data-size="name" value="${settings.sizes.name}">`)}
+      ${field(`قەبارەی بایۆ <b class="editor-value" data-size-value="bio">${settings.sizes.bio}px</b>`,`<input type="range" min="11" max="22" data-size="bio" value="${settings.sizes.bio}">`)}
+      ${field(`گۆشەی کارتەکان <b class="editor-value" data-size-value="radius">${settings.sizes.radius}px</b>`,`<input type="range" min="0" max="36" data-size="radius" value="${settings.sizes.radius}">`)}
     </div></section>
 
     <section class="editor-section"><h3>صەڵاوات / گۆرانی</h3><div class="editor-grid">
       ${field("ناونیشان",textInput("trackTitle",settings.trackTitle),true)}
       ${field("جۆر / ناوە بچووکەکە",textInput("trackArtist",settings.trackArtist),true)}
-      <label class="editor-field wide">وێنەی تەنیشتەکە<label class="editor-file">هەڵبژاردنی وێنە<input type="file" accept="image/*" data-file="album"></label></label>
-      <label class="editor-field wide">فایلی دەنگ<label class="editor-file">هەڵبژاردنی MP3<input type="file" accept="audio/*" data-file="audio"></label></label>
+      <label class="editor-field wide">وێنەی تەنیشتەکە<img class="editor-preview album-preview" src="${escapeAttr(settings.album)}" alt=""><label class="editor-file">هەڵبژاردنی وێنە<input type="file" accept="image/*" data-file="album"></label></label>
+      <label class="editor-field wide">فایلی دەنگ<audio class="editor-audio" controls preload="metadata" src="${escapeAttr(settings.audio)}"></audio><label class="editor-file">هەڵبژاردنی MP3<input type="file" accept="audio/*" data-file="audio"></label></label>
     </div></section>
 
     <section class="editor-section"><h3>لینکەکان</h3><div id="editorLinks">${linksEditor()}</div>
@@ -404,16 +409,17 @@ document.getElementById("year").textContent = new Date().getFullYear();
       <label class="editor-file">هێنانی ڕێکخستنەکان<input type="file" accept="application/json" id="importSettings"></label>
       <button class="editor-btn danger wide" id="resetSettings">گەڕاندنەوەی هەموو شتێک وەک سەرەتا</button>
     </div><p class="editor-note">گۆڕانکارییەکان لەم براوسەرەی ئامێرەکەتدا هەڵدەگیرێن. سەردانکەرانی تر هەمان گۆڕانکاری نابینن مەگەر ڕێکخستنەکان لە ئامێرەکەی خۆیاندا بهێنن یان وێبسایتەکە دووبارە بڵاوبکرێتەوە.</p></section>
-    <button class="editor-btn" id="editorDone" style="width:100%">تەواو</button>`);
+    <div class="editor-sticky-actions"><button class="editor-btn secondary" id="editorCancel">هەڵوەشاندنەوە</button><button class="editor-btn" id="editorSave">سەیڤکردن</button></div>`);
     bindEditor();
+    if(keepScroll)requestAnimationFrame(()=>{const sh=backdrop.querySelector(".editor-sheet");if(sh)sh.scrollTop=oldScroll});
   }
 
-  function update(mutator,rerender=false){mutator();apply();save();if(rerender)showEditor()}
+  function update(mutator,rerender=false){mutator();apply();markDirty();if(rerender)showEditor(true)}
   function bindEditor(){
-    $("editorClose").onclick=closeEditor; $("editorDone").onclick=()=>{save();closeEditor();showToast("گۆڕانکارییەکان هەڵگیران")};
+    $("editorClose").onclick=cancelEditor; $("editorCancel").onclick=cancelEditor; $("editorSave").onclick=()=>{savedSettings=clone(settings);if(save()){dirty=false;closeEditor();showToast("گۆڕانکارییەکان سەیڤکران")}else{savedSettings=load()}};
     backdrop.querySelectorAll("[data-setting]").forEach(input=>input.addEventListener("input",()=>update(()=>settings[input.dataset.setting]=input.value)));
-    backdrop.querySelectorAll("[data-color]").forEach(input=>input.addEventListener("input",()=>update(()=>{settings.colors[currentMode()][input.dataset.color]=input.value;settings.preset=-1})));
-    backdrop.querySelectorAll("[data-size]").forEach(input=>input.addEventListener("input",()=>update(()=>settings.sizes[input.dataset.size]=Number(input.value))));
+    backdrop.querySelectorAll("[data-color]").forEach(input=>input.addEventListener("input",()=>update(()=>{settings.colors[currentMode()][input.dataset.color]=input.value;settings.preset=-1;input.title=input.value})));
+    backdrop.querySelectorAll("[data-size]").forEach(input=>input.addEventListener("input",()=>{const v=backdrop.querySelector(`[data-size-value="${input.dataset.size}"]`);if(v)v.textContent=input.value+"px";update(()=>settings.sizes[input.dataset.size]=Number(input.value))}));
     backdrop.querySelectorAll("[data-show]").forEach(input=>input.addEventListener("change",()=>update(()=>settings.show[input.dataset.show]=input.checked)));
     backdrop.querySelectorAll("[data-preset]").forEach(btn=>btn.addEventListener("click",()=>{
       const p=presets[Number(btn.dataset.preset)];
@@ -423,10 +429,10 @@ document.getElementById("year").textContent = new Date().getFullYear();
       const file=input.files[0]; if(!file)return;
       try{
         const value=input.dataset.file==="audio"?await fileToDataUrl(file):await imageToDataUrl(file,input.dataset.file==="background"?1400:800);
-        update(()=>settings[input.dataset.file]=value); showToast("فایلەکە گۆڕدرا");
+        update(()=>settings[input.dataset.file]=value,true); showToast("پێشبینین ئامادەیە — بۆ هەڵگرتن سەیڤ بکە");
       }catch{showToast("نەتوانرا فایلەکە بخوێندرێتەوە")}
     }));
-    $("removeBackground").onclick=()=>update(()=>settings.background="");
+    $("removeBackground").onclick=()=>update(()=>settings.background="",true);
     $("addLink").onclick=()=>update(()=>settings.links.push({icon:"link",label:"لینکی نوێ",hint:"@username",url:"https://"}),true);
     backdrop.querySelectorAll("[data-link]").forEach(box=>{
       const i=Number(box.dataset.link);
@@ -437,16 +443,16 @@ document.getElementById("year").textContent = new Date().getFullYear();
         update(()=>{[settings.links[i],settings.links[j]]=[settings.links[j],settings.links[i]]},true);
       });
     });
-    $("newCode").addEventListener("input",e=>{if(e.target.value.trim()){settings.code=e.target.value.trim();save()}});
+    $("newCode").addEventListener("input",e=>{if(e.target.value.trim()){settings.code=e.target.value.trim();markDirty()}});
     $("exportSettings").onclick=()=>{
       const blob=new Blob([JSON.stringify(settings,null,2)],{type:"application/json"});
       const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="xoshe-site-settings.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
     };
     $("importSettings").addEventListener("change",async e=>{
-      try{const data=JSON.parse(await e.target.files[0].text());settings={...clone(defaults),...data,colors:{dark:{...defaults.colors.dark,...data.colors?.dark},light:{...defaults.colors.light,...data.colors?.light}},sizes:{...defaults.sizes,...data.sizes},show:{...defaults.show,...data.show}};apply();save();showEditor();showToast("ڕێکخستنەکان هێنران")}
+      try{const data=JSON.parse(await e.target.files[0].text());settings={...clone(defaults),...data,colors:{dark:{...defaults.colors.dark,...data.colors?.dark},light:{...defaults.colors.light,...data.colors?.light}},sizes:{...defaults.sizes,...data.sizes},show:{...defaults.show,...data.show}};apply();markDirty();showEditor(true);showToast("پێشبینینی ڕێکخستنەکان — بۆ هەڵگرتن سەیڤ بکە")}
       catch{showToast("فایلەکە دروست نییە")}
     });
-    $("resetSettings").onclick=()=>{if(confirm("هەموو گۆڕانکارییەکان بسڕدرێنەوە؟")){settings=clone(defaults);localStorage.removeItem(SETTINGS_KEY);apply();showEditor()}};
+    $("resetSettings").onclick=()=>{if(confirm("پێشبینینی گەڕاندنەوە بۆ سەرەتا پیشان بدرێت؟ تا سەیڤ نەکەیت هیچ ناسڕدرێتەوە.")){settings=clone(defaults);apply();markDirty();showEditor(true)}};
   }
   function fileToDataUrl(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
   async function imageToDataUrl(file,max){
