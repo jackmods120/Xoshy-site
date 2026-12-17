@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>𝘹𝘰𝘴𝘩𝘦🦌</title>
 <link rel="icon" id="siteFavicon" href="favicon.png" type="image/png" />
+<meta name="theme-color" content="#07070a" />
+<link rel="preload" href="fonts/jack.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="preload" href="avatar.jpg" as="image" />
+<link rel="preload" href="album.jpg" as="image" />
+<style>html{background:#07070a}html.booting body{opacity:0}body{transition:opacity .12s ease}</style>
+<script>
+(function(){try{
+  var root=document.documentElement;root.classList.add('booting');
+  var theme=localStorage.getItem('yousuf-theme')==='light'?'light':'dark';
+  root.classList.add(theme);root.style.colorScheme=theme;
+  var saved=JSON.parse(localStorage.getItem('xoshe-site-settings-v1')||'null');
+  var c=saved&&saved.colors&&saved.colors[theme];
+  if(c){var vars={'--color-bg':c.bg,'--color-bg-elevated':c.elevated,'--color-fg':c.fg,'--color-muted':c.muted,'--color-subtle':c.muted,'--color-accent':c.accent,'--color-verified':c.verified,'--color-glass':'color-mix(in srgb, '+c.elevated+' 72%, transparent)','--color-glass-strong':'color-mix(in srgb, '+c.elevated+' 88%, transparent)','--color-line':'color-mix(in srgb, '+c.fg+' 14%, transparent)'};
+    Object.keys(vars).forEach(function(k){root.style.setProperty(k,vars[k])});root.style.background=c.bg;}
+  if(saved&&saved.sizes)root.style.setProperty('--radius-card',saved.sizes.radius+'px');
+  setTimeout(function(){root.classList.remove('booting')},1500);
+}catch(e){document.documentElement.classList.remove('booting')}})();
+</script>
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>

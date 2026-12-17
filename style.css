@@ -7,7 +7,7 @@
   src: url("fonts/nasheed.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 
 @font-face {
@@ -15,7 +15,7 @@
   src: url("fonts/jack.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 
 :root {
@@ -770,3 +770,9 @@ a {
 .editor-error{color:#ff6b5e;min-height:1.4rem;font-size:.85rem;margin-top:.5rem}
 .editor-code{font-size:1.15rem!important;text-align:center}
 .shake{animation:editor-shake .35s}@keyframes editor-shake{25%{transform:translateX(6px)}50%{transform:translateX(-6px)}75%{transform:translateX(4px)}}
+
+/* Stable first paint: no entrance blur/shift on entry or refresh */
+.stack > *{animation:none!important}
+.name-row{direction:ltr}
+.name-row h1{unicode-bidi:plaintext}
+.footer-note{unicode-bidi:plaintext}

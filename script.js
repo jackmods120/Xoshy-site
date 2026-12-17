@@ -463,4 +463,5 @@ document.getElementById("year").textContent = new Date().getFullYear();
   els.year.addEventListener("click",()=>unlocked?showEditor():showCode());
   themeToggle.addEventListener("click",()=>setTimeout(applyColors,0));
   apply();
+  requestAnimationFrame(()=>root.classList.remove("booting"));
 })();
