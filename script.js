@@ -265,6 +265,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
   let settings = clone(savedSettings);
   let dirty = false;
   let unlocked = false;
+  let enteredCode = "";
   function clone(v){return JSON.parse(JSON.stringify(v))}
   function load(){
     try{
@@ -274,9 +275,32 @@ document.getElementById("year").textContent = new Date().getFullYear();
         sizes:{...defaults.sizes,...saved.sizes},show:{...defaults.show,...saved.show},links:Array.isArray(saved.links)?saved.links:clone(defaultLinks)};
     }catch{return clone(defaults)}
   }
+  function normalize(data){
+    return {...clone(defaults),...data,colors:{dark:{...defaults.colors.dark,...data.colors?.dark},light:{...defaults.colors.light,...data.colors?.light}},
+      sizes:{...defaults.sizes,...data.sizes},show:{...defaults.show,...data.show},links:Array.isArray(data.links)?data.links:clone(defaultLinks)};
+  }
+  function idb(mode,value){
+    return new Promise(resolve=>{
+      try{
+        const req=indexedDB.open("xoshe-site-backup",1);
+        req.onupgradeneeded=()=>req.result.createObjectStore("settings");
+        req.onerror=()=>resolve(null);
+        req.onsuccess=()=>{
+          const db=req.result, tx=db.transaction("settings",mode), store=tx.objectStore("settings");
+          const op=mode==="readwrite"?store.put(value,"current"):store.get("current");
+          op.onsuccess=()=>resolve(op.result||null); op.onerror=()=>resolve(null);
+          tx.oncomplete=()=>db.close();
+        };
+      }catch{resolve(null)}
+    });
+  }
   function save(){
-    try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(savedSettings));return true}
+    savedSettings.savedAt=Date.now();
+    try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(savedSettings))}
     catch{showToast("شوێنی هەڵگرتن پڕە؛ فایلەکە بچووکتر بکە");return false}
+    idb("readwrite",clone(savedSettings));
+    navigator.storage?.persist?.().catch(()=>{});
+    return true;
   }
   function markDirty(){dirty=true;const el=$("editorDirty");if(el)el.textContent="پێشبینینە — هێشتا سەیڤ نەکراوە"}
   function cancelEditor(){settings=clone(savedSettings);dirty=false;apply();closeEditor()}
@@ -334,8 +358,14 @@ document.getElementById("year").textContent = new Date().getFullYear();
       <button class="editor-btn" id="editorUnlock" style="width:100%">کردنەوە</button>`);
     $("editorClose").onclick=closeEditor;
     const input=$("editorCode"); input.focus();
-    const unlock=()=>{
-      if(input.value.trim()===settings.code){unlocked=true;showEditor()}
+    const unlock=async()=>{
+      const code=input.value.trim(); enteredCode=code;
+      let ok=code===settings.code;
+      try{
+        const r=await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json","x-editor-code":code},body:JSON.stringify({action:"verify"})});
+        if(r.ok)ok=true; else if(r.status===401)ok=false;
+      }catch{}
+      if(ok){unlocked=true;showEditor()}
       else{$("editorError").textContent="کۆدەکە هەڵەیە";input.classList.remove("shake");void input.offsetWidth;input.classList.add("shake");input.select()}
     };
     $("editorUnlock").onclick=unlock;
@@ -404,7 +434,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
     </section>
 
     <section class="editor-section"><h3>کۆد و هەڵگرتن</h3><div class="editor-grid">
-      ${field("گۆڕینی کۆدی دەستکاریکردن",`<input type="text" id="newCode" value="${escapeAttr(settings.code)}">`,true)}
+      <p class="editor-note wide">کۆدی دەستکاریکردن لە Vercel پارێزراوە و لەناو وێبسایتەکەدا ناگۆڕدرێت.</p>
       <button class="editor-btn secondary" id="exportSettings">داگرتنی ڕێکخستنەکان</button>
       <label class="editor-file">هێنانی ڕێکخستنەکان<input type="file" accept="application/json" id="importSettings"></label>
       <button class="editor-btn danger wide" id="resetSettings">گەڕاندنەوەی هەموو شتێک وەک سەرەتا</button>
@@ -416,7 +446,20 @@ document.getElementById("year").textContent = new Date().getFullYear();
 
   function update(mutator,rerender=false){mutator();apply();markDirty();if(rerender)showEditor(true)}
   function bindEditor(){
-    $("editorClose").onclick=cancelEditor; $("editorCancel").onclick=cancelEditor; $("editorSave").onclick=()=>{savedSettings=clone(settings);if(save()){dirty=false;closeEditor();showToast("گۆڕانکارییەکان سەیڤکران")}else{savedSettings=load()}};
+    $("editorClose").onclick=cancelEditor; $("editorCancel").onclick=cancelEditor; $("editorSave").onclick=async()=>{
+      const btn=$("editorSave"); btn.disabled=true; btn.textContent="سەیڤ دەکرێت...";
+      savedSettings=clone(settings);
+      if(!save()){savedSettings=load();btn.disabled=false;btn.textContent="سەیڤکردن";return}
+      try{
+        const payload=clone(savedSettings); delete payload.code;
+        const r=await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json","x-editor-code":enteredCode},body:JSON.stringify({settings:payload})});
+        if(!r.ok)throw new Error("cloud");
+        dirty=false;closeEditor();showToast("لە ئۆنلاین سەیڤکرا و پارێزرا");
+      }catch{
+        btn.disabled=false;btn.textContent="سەیڤکردن";
+        showToast("لەم ئامێرەدا سەیڤکرا، بەڵام ئۆنلاین سەیڤ نەکرا؛ ئینتەرنێت بپشکنە");
+      }
+    };
     backdrop.querySelectorAll("[data-setting]").forEach(input=>input.addEventListener("input",()=>update(()=>settings[input.dataset.setting]=input.value)));
     backdrop.querySelectorAll("[data-color]").forEach(input=>input.addEventListener("input",()=>update(()=>{settings.colors[currentMode()][input.dataset.color]=input.value;settings.preset=-1;input.title=input.value})));
     backdrop.querySelectorAll("[data-size]").forEach(input=>input.addEventListener("input",()=>{const v=backdrop.querySelector(`[data-size-value="${input.dataset.size}"]`);if(v)v.textContent=input.value+"px";update(()=>settings.sizes[input.dataset.size]=Number(input.value))}));
@@ -443,7 +486,6 @@ document.getElementById("year").textContent = new Date().getFullYear();
         update(()=>{[settings.links[i],settings.links[j]]=[settings.links[j],settings.links[i]]},true);
       });
     });
-    $("newCode").addEventListener("input",e=>{if(e.target.value.trim()){settings.code=e.target.value.trim();markDirty()}});
     $("exportSettings").onclick=()=>{
       const blob=new Blob([JSON.stringify(settings,null,2)],{type:"application/json"});
       const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="xoshe-site-settings.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
@@ -469,5 +511,27 @@ document.getElementById("year").textContent = new Date().getFullYear();
   els.year.addEventListener("click",()=>unlocked?showEditor():showCode());
   themeToggle.addEventListener("click",()=>setTimeout(applyColors,0));
   apply();
-  requestAnimationFrame(()=>root.classList.remove("booting"));
+  (async()=>{
+    try{
+      const r=await Promise.race([fetch("/api/settings",{cache:"no-store"}),new Promise((_,rej)=>setTimeout(rej,3500))]);
+      if(r.ok){
+        const data=await r.json();
+        if(data.settings){
+          savedSettings=normalize(data.settings); settings=clone(savedSettings); apply();
+          try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(savedSettings))}catch{}
+          idb("readwrite",clone(savedSettings));
+          root.classList.remove("booting"); return;
+        }
+      }
+    }catch{}
+    if(localStorage.getItem(SETTINGS_KEY)){
+      idb("readwrite",clone(savedSettings));
+      root.classList.remove("booting");
+    }else{
+      const data=await Promise.race([idb("readonly"),new Promise(r=>setTimeout(()=>r(null),900))]);
+      if(data){savedSettings=normalize(data);settings=clone(savedSettings);apply();
+        try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(savedSettings))}catch{}}
+      root.classList.remove("booting");
+    }
+  })();
 })();
