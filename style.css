@@ -259,7 +259,7 @@ a {
   place-items: center;
 }
 .avatar-frame.avatar-fallback::after {
-  content: "NH";
+  content: "🦌";
   font-size: 1.25rem;
   font-weight: 600;
   color: var(--color-fg);
