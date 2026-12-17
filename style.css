@@ -731,3 +731,42 @@ a {
   height: 0.85em;
   vertical-align: -0.1em;
 }
+
+/* ===== Hidden site editor ===== */
+.year-button{font:inherit;color:inherit;padding:.25rem .35rem;margin:-.25rem -.35rem;border-radius:.5rem}
+.year-button:active{color:var(--color-accent)}
+.editor-backdrop{position:fixed;inset:0;z-index:1000;background:rgb(0 0 0/.68);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-items:end center;padding:0}
+.editor-backdrop[hidden]{display:none!important}
+.editor-sheet{width:min(100%,34rem);max-height:94dvh;overflow:auto;background:var(--color-bg-elevated);color:var(--color-fg);border:1px solid var(--color-line);border-radius:1.75rem 1.75rem 0 0;padding:1rem 1rem max(1.25rem,env(safe-area-inset-bottom));box-shadow:0 -18px 60px rgb(0 0 0/.45)}
+@media(min-width:640px){.editor-backdrop{place-items:center;padding:1rem}.editor-sheet{border-radius:1.75rem;max-height:92dvh}}
+.editor-head{position:sticky;top:-1rem;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--color-bg-elevated);padding:.35rem 0 .85rem}
+.editor-head h2{font-size:1.25rem}.editor-head p{color:var(--color-muted);font-size:.8rem;margin-top:.15rem}
+.editor-close{width:2.6rem;height:2.6rem;border-radius:999px;background:var(--color-glass-strong);font-size:1.25rem;flex:none}
+.editor-section{border-top:1px solid var(--color-line);padding:1rem 0}
+.editor-section h3{font-size:1rem;margin-bottom:.8rem;color:var(--color-accent)}
+.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.editor-grid .wide{grid-column:1/-1}
+.editor-field{display:flex;flex-direction:column;gap:.35rem;font-size:.82rem;color:var(--color-muted)}
+.editor-field input[type=text],.editor-field input[type=url],.editor-field input[type=password],.editor-field textarea,.editor-field select{width:100%;border:1px solid var(--color-line);border-radius:.9rem;background:var(--color-glass);color:var(--color-fg);padding:.75rem .8rem;font:inherit;font-size:.95rem;outline:none}
+.editor-field textarea{min-height:5.5rem;resize:vertical;line-height:1.6}
+.editor-field input:focus,.editor-field textarea:focus,.editor-field select:focus{border-color:var(--color-accent)}
+.editor-field input[type=color]{width:100%;height:3rem;border:1px solid var(--color-line);border-radius:.9rem;background:var(--color-glass);padding:.25rem}
+.editor-field input[type=range]{width:100%;accent-color:var(--color-accent)}
+.editor-file{display:flex;align-items:center;justify-content:center;min-height:3rem;border:1px dashed color-mix(in srgb,var(--color-accent) 65%,transparent);border-radius:.9rem;color:var(--color-fg);background:var(--color-glass);padding:.7rem;text-align:center;cursor:pointer}
+.editor-file input{display:none}
+.editor-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem;margin-bottom:.85rem}
+.editor-preset{height:3.2rem;border-radius:1rem;border:2px solid transparent;position:relative;overflow:hidden}
+.editor-preset span{position:absolute;inset:auto .35rem .3rem;font-size:.62rem;color:#fff;text-shadow:0 1px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.editor-preset.active{border-color:var(--color-fg);transform:scale(.97)}
+.editor-check{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.65rem 0;color:var(--color-fg);font-size:.92rem}
+.editor-check input{width:1.35rem;height:1.35rem;accent-color:var(--color-accent)}
+.editor-link{border:1px solid var(--color-line);border-radius:1.1rem;padding:.8rem;margin-bottom:.75rem;background:var(--color-glass)}
+.editor-link-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;font-weight:600}
+.editor-mini{border-radius:.7rem;background:var(--color-glass-strong);padding:.45rem .65rem;font-size:.8rem}
+.editor-actions{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.editor-btn{min-height:3rem;border-radius:1rem;background:var(--color-accent);color:var(--color-accent-fg);font-weight:700;padding:.7rem}
+.editor-btn.secondary{background:var(--color-glass-strong);color:var(--color-fg)}
+.editor-btn.danger{background:#b42318;color:#fff}
+.editor-note{color:var(--color-muted);font-size:.8rem;line-height:1.7}
+.editor-error{color:#ff6b5e;min-height:1.4rem;font-size:.85rem;margin-top:.5rem}
+.editor-code{font-size:1.15rem!important;text-align:center}
+.shake{animation:editor-shake .35s}@keyframes editor-shake{25%{transform:translateX(6px)}50%{transform:translateX(-6px)}75%{transform:translateX(4px)}}

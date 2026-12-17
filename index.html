@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>𝘹𝘰𝘴𝘩𝘦🦌</title>
-<link rel="icon" href="favicon.png" type="image/png" />
+<link rel="icon" id="siteFavicon" href="favicon.png" type="image/png" />
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -22,7 +22,7 @@
       <div class="stack">
 
         <!-- Clock + theme toggle -->
-        <div class="top-row">
+        <div class="top-row" id="topRow">
           <div class="glass clock-widget">
             <p class="clock-time" id="clockTime">&nbsp;</p>
             <p class="clock-date" id="clockDate">&nbsp;</p>
@@ -55,21 +55,21 @@
 
         <!-- Profile -->
         <header class="profile-header">
-          <div class="avatar-frame">
-            <img src="avatar.jpg" alt="وێنەی 𝘹𝘰𝘴𝘩𝘦🦌" width="120" height="120"
+          <div class="avatar-frame" id="avatarFrame">
+            <img id="avatarImg" src="avatar.jpg" alt="وێنەی 𝘹𝘰𝘴𝘩𝘦🦌" width="120" height="120"
                  onerror="this.style.display='none'; this.parentElement.classList.add('avatar-fallback')" />
           </div>
           <div class="name-row">
-            <h1>𝘹𝘰𝘴𝘩𝘦🦌</h1>
-            <svg viewBox="0 0 24 24" class="verified-badge" aria-label="پشتڕاستکراوە" role="img">
+            <h1 id="profileName">𝘹𝘰𝘴𝘩𝘦🦌</h1>
+            <svg id="verifiedBadge" viewBox="0 0 24 24" class="verified-badge" aria-label="پشتڕاستکراوە" role="img">
               <circle cx="12" cy="12" r="11" fill="currentColor" />
               <path d="M7.2 12.3 10.3 15.4 16.8 8.8" fill="none" stroke="var(--color-verified-fg)"
                     stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </div>
-          <p class="handle" dir="ltr">@dailywith_xoshe</p>
-          <p class="bio">ئەو جوانییەی لە هەر شتێکدا دەبینیت، ڕەنگدانەوەی ئەو جوانییەیە کە لە ناخی خۆتدایە. ♥️</p>
-          <p class="role">موسڵمان • فێرخواز</p>
+          <p class="handle" id="handleText" dir="ltr">@dailywith_xoshe</p>
+          <p class="bio" id="bioText">ئەو جوانییەی لە هەر شتێکدا دەبینیت، ڕەنگدانەوەی ئەو جوانییەیە کە لە ناخی خۆتدایە. ♥️</p>
+          <p class="role" id="roleText">موسڵمان • فێرخواز</p>
         </header>
 
         <!-- Copy link -->
@@ -94,15 +94,15 @@
 
         <!-- Music player -->
         <audio id="track" src="music/salawat.mp3" preload="metadata" loop></audio>
-        <section class="glass music-player">
+        <section class="glass music-player" id="musicPlayer">
           <div class="music-top">
-            <div class="album-art">
-              <img src="album.jpg" alt="" width="48" height="48"
+            <div class="album-art" id="albumArt">
+              <img id="albumImg" src="album.jpg" alt="" width="48" height="48"
                    onerror="this.style.display='none'; this.parentElement.classList.add('art-fallback')" />
             </div>
             <div class="track-info">
-              <p class="track-title">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ</p>
-              <p class="track-artist">صەڵاوات</p>
+              <p class="track-title" id="trackTitle">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ</p>
+              <p class="track-artist" id="trackArtist">صەڵاوات</p>
             </div>
             <span class="wave" id="wave" data-on="false" aria-hidden="true">
               <i></i><i></i><i></i><i></i><i></i>
@@ -132,7 +132,7 @@
         </section>
 
         <!-- Links -->
-        <nav class="link-list" aria-label="پەڕەکان">
+        <nav class="link-list" id="linkList" aria-label="پەڕەکان">
           <a href="https://t.me/juani_eman" target="_blank" rel="noopener noreferrer" class="glass pressable link-row">
             <span class="link-icon">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.6 3.4 3.8 9.9c-1.15.45-1.14 1.1-.2 1.38l4.3 1.34 1.66 5.1c.2.62.1.86.7.86.36 0 .52-.16.72-.36l2.26-2.2 4.68 3.46c.86.48 1.48.23 1.7-.8L21.9 4.7c.26-1.06-.4-1.54-1.3-1.3Z"/></svg>
@@ -167,7 +167,7 @@
           </a>
         </nav>
 
-        <p class="footer-note">𝘹𝘰𝘴𝘩𝘦🦌 · <span id="year"></span></p>
+        <p class="footer-note"><span id="footerName">𝘹𝘰𝘴𝘩𝘦🦌</span> · <button type="button" id="year" class="year-button" aria-label="کردنەوەی دەستکاریکردن"></button></p>
       </div>
     </main>
 
