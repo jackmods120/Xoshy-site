@@ -438,7 +438,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
       <button class="editor-btn secondary" id="exportSettings">داگرتنی ڕێکخستنەکان</button>
       <label class="editor-file">هێنانی ڕێکخستنەکان<input type="file" accept="application/json" id="importSettings"></label>
       <button class="editor-btn danger wide" id="resetSettings">گەڕاندنەوەی هەموو شتێک وەک سەرەتا</button>
-    </div><p class="editor-note">گۆڕانکارییەکان لەم براوسەرەی ئامێرەکەتدا هەڵدەگیرێن. سەردانکەرانی تر هەمان گۆڕانکاری نابینن مەگەر ڕێکخستنەکان لە ئامێرەکەی خۆیاندا بهێنن یان وێبسایتەکە دووبارە بڵاوبکرێتەوە.</p></section>
+    </div><p class="editor-note">کاتێک سەیڤکردن دادەگریت، گۆڕانکارییەکان ئۆنلاین هەڵدەگیرێن و لە ئامێرەکانی تریشدا دەردەکەون.</p></section>
     <div class="editor-sticky-actions"><button class="editor-btn secondary" id="editorCancel">هەڵوەشاندنەوە</button><button class="editor-btn" id="editorSave">سەیڤکردن</button></div>`);
     bindEditor();
     if(keepScroll)requestAnimationFrame(()=>{const sh=backdrop.querySelector(".editor-sheet");if(sh)sh.scrollTop=oldScroll});
@@ -509,6 +509,18 @@ document.getElementById("year").textContent = new Date().getFullYear();
     }finally{URL.revokeObjectURL(url)}
   }
   els.year.addEventListener("click",()=>unlocked?showEditor():showCode());
+  async function reveal(){
+    try{
+      await Promise.race([
+        Promise.all([
+          document.fonts.load('600 16px "Jack"',"ئەو جوانییەی"),
+          document.fonts.load('600 16px "Nasheed"',"اللَّهُمَّ")
+        ]),
+        new Promise(r=>setTimeout(r,2200))
+      ]);
+    }catch{}
+    root.classList.remove("booting");
+  }
   themeToggle.addEventListener("click",()=>setTimeout(applyColors,0));
   apply();
   (async()=>{
@@ -520,18 +532,18 @@ document.getElementById("year").textContent = new Date().getFullYear();
           savedSettings=normalize(data.settings); settings=clone(savedSettings); apply();
           try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(savedSettings))}catch{}
           idb("readwrite",clone(savedSettings));
-          root.classList.remove("booting"); return;
+          await reveal(); return;
         }
       }
     }catch{}
     if(localStorage.getItem(SETTINGS_KEY)){
       idb("readwrite",clone(savedSettings));
-      root.classList.remove("booting");
+      await reveal();
     }else{
       const data=await Promise.race([idb("readonly"),new Promise(r=>setTimeout(()=>r(null),900))]);
       if(data){savedSettings=normalize(data);settings=clone(savedSettings);apply();
         try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(savedSettings))}catch{}}
-      root.classList.remove("booting");
+      await reveal();
     }
   })();
 })();

@@ -7,6 +7,7 @@
 <link rel="icon" id="siteFavicon" href="favicon.png" type="image/png" />
 <meta name="theme-color" content="#07070a" />
 <link rel="preload" href="fonts/jack.ttf" as="font" type="font/ttf" crossorigin />
+<link rel="preload" href="fonts/nasheed.ttf" as="font" type="font/ttf" crossorigin />
 <link rel="preload" href="avatar.jpg" as="image" />
 <link rel="preload" href="album.jpg" as="image" />
 <style>html{background:#07070a}html.booting body{opacity:0}body{transition:opacity .12s ease}</style>
@@ -20,10 +21,10 @@
   if(c){var vars={'--color-bg':c.bg,'--color-bg-elevated':c.elevated,'--color-fg':c.fg,'--color-muted':c.muted,'--color-subtle':c.muted,'--color-accent':c.accent,'--color-verified':c.verified,'--color-glass':'color-mix(in srgb, '+c.elevated+' 72%, transparent)','--color-glass-strong':'color-mix(in srgb, '+c.elevated+' 88%, transparent)','--color-line':'color-mix(in srgb, '+c.fg+' 14%, transparent)'};
     Object.keys(vars).forEach(function(k){root.style.setProperty(k,vars[k])});root.style.background=c.bg;}
   if(saved&&saved.sizes)root.style.setProperty('--radius-card',saved.sizes.radius+'px');
-  setTimeout(function(){root.classList.remove('booting')},1500);
+  setTimeout(function(){root.classList.remove('booting')},3000);
 }catch(e){document.documentElement.classList.remove('booting')}})();
 </script>
-<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="style.css?v=20261218-font" />
 </head>
 <body>
   <div class="app-shell">
@@ -191,6 +192,6 @@
 
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=20261218-font"></script>
 </body>
 </html>
